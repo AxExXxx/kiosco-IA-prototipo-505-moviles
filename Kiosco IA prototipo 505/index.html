@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kiosco INCADÉ · Prototipo con IA</title>
+  <link rel="stylesheet" href="style.css"> <!-- // Enlaza el CSS adaptado a móviles -->
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>Kiosco INCADÉ · Prototipo con IA</h1>
+          <div class="pill" id="student-status">No has iniciado sesión</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn ghost" id="btn-login">Iniciar sesión</button>
+        <button class="btn secondary" id="btn-history" title="Ver tus compras">Historial</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <!-- // Sección de productos -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <strong>Catálogo para estudiantes</strong>
+          <div style="opacity:.8;font-size:.9rem">Esenciales del día a día · Precios en ARS</div>
+        </div>
+        <div class="controls">
+          <input id="search" type="text" placeholder="Buscar (agua, yerba, alfajor…)" />
+          <select id="filter">
+            <option value="">Todas las categorías</option>
+            <option>Bebidas</option>
+            <option>Snacks</option>
+            <option>Infusiones</option>
+            <option>Útiles</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="prod-list" class="products"></div>
+      </div>
+    </section>
+
+    <!-- // Asistente virtual -->
+    <aside class="assistant">
+      <div class="card">
+        <div class="card-head"><strong>Asistente Aki 🤖</strong><span class="chip" id="mood">activo</span></div>
+        <div class="card-body">
+          <div class="bot">
+            <div class="avatar">AI</div>
+            <div class="bubble">
+              <div id="assistant-text">¡Hola! Soy <b>Aki</b>, tu asistente del kiosco. Inicia sesión con tu <b>matrícula</b> para recomendarte cosas ricas y útiles ✨</div>
+              <small id="assistant-tip"></small>
+            </div>
+          </div>
+          <div class="chat">
+            <input id="chat-input" type="text" placeholder="Pregúntame: ¿Qué me recomendás para estudiar?"/>
+            <button class="btn" id="chat-send">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-head"><strong>Recomendado para vos</strong><span class="chip" id="rec-reason">nuevo</span></div>
+        <div class="card-body">
+          <div id="recs" class="products"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- // Botón Carrito flotante -->
+  <div class="cart">
+    <button id="open-cart" class="floating">🛒 Carrito <span class="badge" id="cart-count">0</span></button>
+  </div>
+
+  <!-- // Modal Login/Registro -->
+  <dialog id="login-modal">
+    <div class="modal-head">
+      <strong>Ingreso con matrícula</strong>
+      <button class="btn ghost" onclick="loginModal.close()">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <p>Si es tu primera vez, te matriculamos en segundos.</p>
+      <div class="controls" style="gap:12px;flex-wrap:wrap">
+        <input id="mat-input" type="text" placeholder="Matrícula (ej: 2025-001)" />
+        <input id="name-input" type="text" placeholder="Nombre (Valentín, Jose, Fran)" />
+        <button class="btn" id="do-login">Entrar</button>
+      </div>
+      <small>Ejemplos válidos: <b>Valentin</b>, <b>Jose</b>, <b>Fran</b>. Tu sesión quedará recordada en este dispositivo.</small>
+    </div>
+  </dialog>
+
+  <!-- // Modal Carrito / Checkout -->
+  <dialog id="cart-modal">
+    <div class="modal-head">
+      <strong>Tu carrito</strong>
+      <button class="btn ghost" onclick="cartModal.close()">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <div id="cart-items"></div>
+      <hr style="border-color:#27305a;margin:14px 0"/>
+      <div class="row"><div>Total</div><div id="cart-total" class="price">$0</div></div>
+      <div style="margin-top:12px">
+        <div style="margin:10px 0 6px">Medio de pago</div>
+        <div class="controls">
+          <label><input type="radio" name="pay" value="Efectivo" checked> Efectivo</label>
+          <label><input type="radio" name="pay" value="Tarjeta"> Tarjeta débito/crédito</label>
+          <label><input type="radio" name="pay" value="Mercado Pago"> Mercado Pago (QR)</label>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn danger" id="clear-cart">Vaciar</button>
+        <button class="btn" id="checkout">Finalizar compra</button>
+      </div>
+      <div id="qr-box" style="display:none;margin-top:12px" class="ticket">
+        <div><b>Escaneá el QR con Mercado Pago</b></div>
+        <canvas id="qr" width="240" height="240" style="background:#0b1020;border-radius:12px;margin-top:8px"></canvas>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- // Modal Historial -->
+  <dialog id="history-modal">
+    <div class="modal-head">
+      <strong>Historial de compras</strong>
+      <button class="btn ghost" onclick="historyModal.close()">Cerrar</button>
+    </div>
+    <div class="modal-body" id="history-content"></div>
+  </dialog>
+
+  <!-- // Modal Ticket -->
+  <dialog id="ticket-modal">
+    <div class="modal-head">
+      <strong>Ticket</strong>
+      <button class="btn ghost" onclick="ticketModal.close()">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <div class="ticket" id="ticket"></div>
+    </div>
+  </dialog>
+
+  <footer class="footer">Prototipo académico · INCADÉ · Hecho con HTML/CSS/JS — Asistente Aki (reglas simples + memoria local)</footer>
+
+  <script src="script.js"></script> <!-- // Enlaza el JS -->
+</body>
+</html>
